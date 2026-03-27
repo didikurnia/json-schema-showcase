@@ -1,0 +1,360 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://api.myrobin.id/schemas/job-partner.schema.json",
+  "title": "JobPartner",
+  "description": "Deeply nested schema for a Job Partner (workforce mitra). Models the full lifecycle: personal info, employment contract, salary, bank, tax (PTKP/NPWP), BPJS social insurance, documents, and emergency contacts. Derived from the production job_partners table.",
+  "type": "object",
+  "required": ["id"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "mitraCode": {
+      "type": ["string", "null"],
+      "description": "Unique mitra employee code — used as idempotency key across systems"
+    },
+    "clientMitraId": {
+      "type": ["string", "null"]
+    },
+    "userId": {
+      "type": ["string", "null"]
+    },
+    "personalInformation": {
+      "$ref": "#/$defs/PersonalInformation"
+    },
+    "employmentInformation": {
+      "$ref": "#/$defs/EmploymentInformation"
+    },
+    "salaryInformation": {
+      "$ref": "#/$defs/SalaryInformation"
+    },
+    "bankInformation": {
+      "$ref": "#/$defs/BankInformation"
+    },
+    "taxInformation": {
+      "$ref": "#/$defs/TaxInformation"
+    },
+    "bpjsInformation": {
+      "$ref": "#/$defs/BpjsInformation"
+    },
+    "emergencyContacts": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/EmergencyContact"
+      }
+    },
+    "documents": {
+      "$ref": "#/$defs/Documents"
+    },
+    "completenessFlags": {
+      "$ref": "#/$defs/CompletenessFlags"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deletedAt": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "PersonalInformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fullname": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "identityNumber": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{16}$",
+          "description": "Indonesian KTP — 16-digit national ID"
+        },
+        "kkNumber": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{16}$"
+        },
+        "whatsappNumber": {
+          "type": ["string", "null"],
+          "pattern": "^(\\+62|62|0)[0-9]{8,13}$"
+        },
+        "email": {
+          "type": ["string", "null"],
+          "format": "email"
+        },
+        "address": {
+          "type": ["string", "null"],
+          "maxLength": 500
+        },
+        "birthplace": {
+          "type": ["string", "null"],
+          "maxLength": 100
+        },
+        "birthdate": {
+          "type": ["string", "null"],
+          "format": "date"
+        },
+        "bloodType": {
+          "type": ["string", "null"],
+          "enum": ["A", "B", "AB", "O", null]
+        },
+        "religion": {
+          "type": ["string", "null"],
+          "enum": ["Islam", "Kristen", "Katolik", "Hindu", "Buddha", "Konghucu", null]
+        },
+        "gender": {
+          "type": ["string", "null"],
+          "enum": ["Laki-laki", "Perempuan", null]
+        },
+        "maritalStatus": {
+          "type": ["string", "null"],
+          "enum": ["Belum Menikah", "Menikah", "Cerai Hidup", "Cerai Mati", null]
+        },
+        "numberOfChildren": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 20
+        },
+        "motherName": {
+          "type": ["string", "null"],
+          "maxLength": 100
+        },
+        "lastEducation": {
+          "type": ["string", "null"],
+          "enum": ["SD", "SMP", "SMA/SMK", "D1", "D2", "D3", "S1", "S2", "S3", null]
+        }
+      }
+    },
+    "EmploymentInformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "companyName": {
+          "type": ["string", "null"],
+          "maxLength": 150
+        },
+        "officeName": {
+          "type": ["string", "null"],
+          "maxLength": 150
+        },
+        "roleName": {
+          "type": ["string", "null"],
+          "maxLength": 100
+        },
+        "joinDate": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "contractDuration": {
+          "type": ["string", "null"],
+          "description": "e.g. '3 Bulan', '6 Bulan', '1 Tahun'"
+        },
+        "employmentType": {
+          "type": ["string", "null"],
+          "enum": ["PKWT", "PKWTT", "Kontrak", "Magang", null]
+        },
+        "statusWorker": {
+          "type": ["string", "null"],
+          "enum": ["Aktif", "Resign", "PHK", "Kontrak Habis", null]
+        },
+        "resignDate": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "resignReason": {
+          "type": ["string", "null"],
+          "maxLength": 500
+        },
+        "statusRenew": {
+          "type": ["string", "null"],
+          "enum": ["Diperpanjang", "Tidak Diperpanjang", null]
+        },
+        "previousCompany": {
+          "type": ["string", "null"],
+          "maxLength": 150
+        },
+        "previousCompanyContactName": {
+          "type": ["string", "null"],
+          "maxLength": 100
+        },
+        "previousCompanyContactNumber": {
+          "type": ["string", "null"],
+          "pattern": "^(\\+62|62|0)[0-9]{8,13}$"
+        }
+      }
+    },
+    "SalaryInformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "basedSalary": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Monthly base salary in IDR"
+        },
+        "positionAllowance": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "transportationAllowance": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "otherAllowance": {
+          "type": ["string", "null"],
+          "description": "Serialized JSON or description of additional allowances"
+        }
+      }
+    },
+    "BankInformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bankName": {
+          "type": ["string", "null"],
+          "maxLength": 100
+        },
+        "bankAccountNumber": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{8,20}$"
+        },
+        "bankAccountName": {
+          "type": ["string", "null"],
+          "maxLength": 150
+        },
+        "photoBankPassbook": {
+          "type": ["string", "null"],
+          "format": "uri"
+        }
+      }
+    },
+    "TaxInformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ptkpManual": {
+          "type": ["string", "null"]
+        },
+        "ptkpFunction": {
+          "type": ["string", "null"],
+          "enum": ["TK/0", "TK/1", "TK/2", "TK/3", "K/0", "K/1", "K/2", "K/3", "K/I/0", "K/I/1", "K/I/2", "K/I/3", null]
+        },
+        "npwpNumber": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{15}$"
+        },
+        "dataTaxCompletenessNpwp": {
+          "type": ["string", "null"],
+          "enum": ["Ada", "Tidak Ada", null]
+        },
+        "photoNpwp": {
+          "type": ["string", "null"],
+          "format": "uri"
+        }
+      }
+    },
+    "BpjsInformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Indonesian social insurance (BPJS Ketenagakerjaan & Kesehatan)",
+      "properties": {
+        "bpjsTkNumber": {
+          "type": ["string", "null"],
+          "description": "BPJS Ketenagakerjaan (employment insurance) number"
+        },
+        "bpjsKesNumber": {
+          "type": ["string", "null"],
+          "description": "BPJS Kesehatan (health insurance) number"
+        },
+        "bpjsKesStatus": {
+          "type": ["string", "null"],
+          "enum": ["Aktif", "Tidak Aktif", null]
+        },
+        "bpjsKesParticipation": {
+          "type": ["string", "null"],
+          "enum": ["Ya", "Tidak", null]
+        },
+        "bpjsKesParticipationReason": {
+          "type": ["string", "null"],
+          "maxLength": 255
+        }
+      }
+    },
+    "EmergencyContact": {
+      "type": "object",
+      "required": ["contactName", "contactNumber"],
+      "additionalProperties": false,
+      "properties": {
+        "contactName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "contactNumber": {
+          "type": "string",
+          "pattern": "^(\\+62|62|0)[0-9]{8,13}$"
+        },
+        "relationship": {
+          "type": ["string", "null"],
+          "enum": ["Orang Tua", "Suami/Istri", "Saudara", "Teman", "Lainnya", null]
+        }
+      }
+    },
+    "Documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "photoKtp": { "type": ["string", "null"], "format": "uri" },
+        "photoKk": { "type": ["string", "null"], "format": "uri" },
+        "photoSim": { "type": ["string", "null"], "format": "uri" },
+        "photoVaccineCertificate": { "type": ["string", "null"], "format": "uri" },
+        "photoSkck": { "type": ["string", "null"], "format": "uri" },
+        "photoDomicileCertificate": { "type": ["string", "null"], "format": "uri" },
+        "drugFreeCertificate": { "type": ["string", "null"], "format": "uri" },
+        "healthCertificate": { "type": ["string", "null"], "format": "uri" },
+        "employmentCertificate": { "type": ["string", "null"], "format": "uri" }
+      }
+    },
+    "CompletenessFlags": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Derived flags that track data completeness for fraud checks and payment processing",
+      "properties": {
+        "dataFraudCompleteness": {
+          "type": ["string", "null"],
+          "enum": ["Lengkap", "Tidak Lengkap", null]
+        },
+        "dataPaymentCompleteness": {
+          "type": ["string", "null"],
+          "enum": ["Lengkap", "Tidak Lengkap", null]
+        },
+        "dateUpdateFraud": {
+          "type": ["string", "null"],
+          "format": "date"
+        },
+        "dateUpdatePayment": {
+          "type": ["string", "null"],
+          "format": "date"
+        },
+        "dateUpdateTax": {
+          "type": ["string", "null"],
+          "format": "date"
+        }
+      }
+    }
+  }
+}

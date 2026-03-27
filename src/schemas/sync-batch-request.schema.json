@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://api.myrobin.id/schemas/sync-batch-request.schema.json",
+  "title": "SyncBatchRequest",
+  "description": "API contract schema for the /api/v1/payment-submission/sync endpoint. Validates a staged migration batch payload originating from Google Apps Script. Enforces session lifecycle, record limits, and per-record integrity before queue ingestion.",
+  "type": "object",
+  "required": ["sessionId", "syncTimestamp", "editedBy", "records"],
+  "additionalProperties": false,
+  "properties": {
+    "sessionId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Redis session ID returned by /start-session — ties the batch to a controlled migration session"
+    },
+    "syncTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 timestamp of when the Google Apps Script triggered the sync"
+    },
+    "editedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Email or identifier of the Google account that submitted this batch"
+    },
+    "sheetName": {
+      "type": "string",
+      "enum": [
+        "Pengajuan CA",
+        "Pengajuan Internal",
+        "Pengajuan SPX",
+        "Pengajuan Non-SPX"
+      ],
+      "description": "Source Google Sheet tab name — used for per-sheet statistics in processBatch()"
+    },
+    "records": {
+      "type": "array",
+      "description": "Batch of payment submission records to upsert. Capped at 1000 records per call to stay within BullMQ job size limits.",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "$ref": "payment-submission.schema.json"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Optional telemetry metadata attached by the calling script",
+      "additionalProperties": false,
+      "properties": {
+        "scriptVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "totalRowsInSheet": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Time in ms the Apps Script spent reading the sheet before calling the API"
+        }
+      }
+    }
+  }
+}

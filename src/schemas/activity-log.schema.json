@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://api.myrobin.id/schemas/activity-log.schema.json",
+  "title": "ActivityLog",
+  "description": "Audit trail schema for tracking all create/update/sync operations on Worker and JobPartner entities. The `changes`, `beforeData`, and `afterData` fields use JSON Schema composition (oneOf) to validate against the correct entity schema based on `entityType`.",
+  "type": "object",
+  "required": ["id", "table", "action", "entityType", "changesBy", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "workerId": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "jobPartnerId": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "table": {
+      "type": "string",
+      "enum": ["worker", "job_partner"],
+      "description": "Which table was mutated"
+    },
+    "action": {
+      "type": "string",
+      "enum": ["create", "update", "sync"],
+      "description": "The operation performed"
+    },
+    "entityType": {
+      "type": "string",
+      "enum": ["worker", "job_partner"],
+      "description": "Used as a discriminator to select the correct schema for changes/beforeData/afterData"
+    },
+    "entityId": {
+      "type": ["string", "null"],
+      "description": "Typically the identity_number (KTP) of the affected entity"
+    },
+    "changesBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Email or system identifier of who/what triggered the change"
+    },
+    "changes": {
+      "description": "Delta object — only the fields that changed. Shape depends on entityType.",
+      "oneOf": [
+        {
+          "title": "WorkerChanges",
+          "type": "object",
+          "description": "Partial Worker object containing only changed fields"
+        },
+        {
+          "title": "JobPartnerChanges",
+          "type": "object",
+          "description": "Partial JobPartner object containing only changed fields"
+        }
+      ]
+    },
+    "beforeData": {
+      "type": ["object", "null"],
+      "description": "Full entity snapshot before the change was applied"
+    },
+    "afterData": {
+      "type": ["object", "null"],
+      "description": "Full entity snapshot after the change was applied"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["success", "failed", "partial"],
+      "description": "Outcome of the logged operation"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "if": {
+    "properties": { "action": { "const": "update" } },
+    "required": ["action"]
+  },
+  "then": {
+    "required": ["entityId", "beforeData"],
+    "properties": {
+      "beforeData": {
+        "not": { "type": "null" }
+      }
+    }
+  },
+  "else": {}
+}

@@ -1,0 +1,220 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://api.myrobin.id/schemas/worker.schema.json",
+  "title": "Worker",
+  "description": "Represents a registered worker (mitra) in the MyRobin workforce management platform. Derived from the production `workers` table in the centralized API.",
+  "type": "object",
+  "required": ["id", "identityNumber"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Primary key — auto-generated UUID v4"
+    },
+    "fullname": {
+      "type": ["string", "null"],
+      "maxLength": 100,
+      "description": "Full legal name of the worker"
+    },
+    "identityNumber": {
+      "type": "string",
+      "pattern": "^[0-9]{16}$",
+      "description": "Indonesian national ID (KTP) — exactly 16 digits"
+    },
+    "birthplace": {
+      "type": ["string", "null"],
+      "maxLength": 100
+    },
+    "birthdate": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "Date of birth in ISO-8601 format (YYYY-MM-DD)"
+    },
+    "bloodType": {
+      "type": ["string", "null"],
+      "enum": ["A", "B", "AB", "O", null],
+      "description": "Blood type"
+    },
+    "religion": {
+      "type": ["string", "null"],
+      "enum": ["Islam", "Kristen", "Katolik", "Hindu", "Buddha", "Konghucu", null]
+    },
+    "gender": {
+      "type": ["string", "null"],
+      "enum": ["Laki-laki", "Perempuan", null]
+    },
+    "maritalStatus": {
+      "type": ["string", "null"],
+      "enum": ["Belum Menikah", "Menikah", "Cerai Hidup", "Cerai Mati", null]
+    },
+    "numberOfChildren": {
+      "type": ["string", "null"],
+      "description": "Number of children (stored as string for legacy compatibility)"
+    },
+    "motherName": {
+      "type": ["string", "null"],
+      "maxLength": 100,
+      "description": "Mother's full name for identity verification"
+    },
+    "whatsappNumber": {
+      "type": ["string", "null"],
+      "pattern": "^(\\+62|62|0)[0-9]{8,13}$",
+      "description": "Indonesian WhatsApp number — must start with +62, 62, or 0"
+    },
+    "email": {
+      "type": ["string", "null"],
+      "format": "email",
+      "maxLength": 100
+    },
+    "address": {
+      "type": ["string", "null"],
+      "maxLength": 500
+    },
+    "emergencyContacts": {
+      "type": "array",
+      "description": "List of emergency contacts (up to 3)",
+      "minItems": 0,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/EmergencyContact"
+      }
+    },
+    "bankInformation": {
+      "$ref": "#/$defs/BankInformation"
+    },
+    "taxInformation": {
+      "$ref": "#/$defs/TaxInformation"
+    },
+    "documents": {
+      "$ref": "#/$defs/WorkerDocuments"
+    },
+    "dataFraudCompleteness": {
+      "type": ["string", "null"],
+      "enum": ["Lengkap", "Tidak Lengkap", null]
+    },
+    "dataPaymentCompleteness": {
+      "type": ["string", "null"],
+      "enum": ["Lengkap", "Tidak Lengkap", null]
+    },
+    "statusMitraKyc": {
+      "type": ["string", "null"],
+      "enum": ["Verified", "Pending", "Rejected", null]
+    },
+    "kkNumber": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{16}$",
+      "description": "Indonesian family card (KK) number — exactly 16 digits"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deletedAt": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "EmergencyContact": {
+      "type": "object",
+      "required": ["contactNumber", "contactName", "relationship"],
+      "additionalProperties": false,
+      "properties": {
+        "contactNumber": {
+          "type": "string",
+          "pattern": "^(\\+62|62|0)[0-9]{8,13}$"
+        },
+        "contactName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "relationship": {
+          "type": "string",
+          "enum": ["Orang Tua", "Suami/Istri", "Saudara", "Teman", "Lainnya"],
+          "maxLength": 50
+        }
+      }
+    },
+    "BankInformation": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "bankName": {
+          "type": ["string", "null"],
+          "maxLength": 100,
+          "description": "e.g. BCA, Mandiri, BNI"
+        },
+        "bankAccountNumber": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{8,20}$",
+          "description": "Numeric bank account number"
+        },
+        "bankAccountName": {
+          "type": ["string", "null"],
+          "maxLength": 100,
+          "description": "Name registered on the bank account — must match KTP name for KYC"
+        },
+        "photoBankPassbook": {
+          "type": ["string", "null"],
+          "format": "uri",
+          "description": "URL to uploaded bank passbook photo (S3 URL)"
+        }
+      }
+    },
+    "TaxInformation": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "ptkpFunction": {
+          "type": ["string", "null"],
+          "enum": ["TK/0", "TK/1", "TK/2", "TK/3", "K/0", "K/1", "K/2", "K/3", "K/I/0", "K/I/1", "K/I/2", "K/I/3", null],
+          "description": "Indonesian PTKP (Personal Tax-Free Threshold) status"
+        },
+        "npwpNumber": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{15}$",
+          "description": "Indonesian NPWP tax number — exactly 15 digits"
+        },
+        "dataTaxCompletenessNpwp": {
+          "type": ["string", "null"],
+          "enum": ["Ada", "Tidak Ada", null]
+        },
+        "dataTaxCompletenessBpjs": {
+          "type": ["string", "null"],
+          "enum": ["Ada", "Tidak Ada", null]
+        }
+      }
+    },
+    "WorkerDocuments": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "photoKtp": {
+          "type": ["string", "null"],
+          "format": "uri"
+        },
+        "photoKk": {
+          "type": ["string", "null"],
+          "format": "uri"
+        },
+        "photoBankPassbook": {
+          "type": ["string", "null"],
+          "format": "uri"
+        },
+        "photoSim": {
+          "type": ["string", "null"],
+          "format": "uri"
+        },
+        "photoNpwp": {
+          "type": ["string", "null"],
+          "format": "uri"
+        }
+      }
+    }
+  }
+}

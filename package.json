@@ -1,0 +1,27 @@
+{
+  "name": "json-schema-showcase",
+  "version": "1.0.0",
+  "description": "Comprehensive JSON Schema Developer showcase — real-world schemas derived from a production NestJS workforce management API",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "validate": "node src/validate.js",
+    "generate-schema": "node src/generate-from-prisma.js",
+    "test": "node src/tests/run-all.js"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "ajv-errors": "^3.0.0",
+    "chalk": "^4.1.2"
+  },
+  "keywords": [
+    "json-schema",
+    "ajv",
+    "data-validation",
+    "api-contract",
+    "schema-design"
+  ],
+  "author": "Didi Kurnia Rumapea",
+  "license": "MIT"
+}
